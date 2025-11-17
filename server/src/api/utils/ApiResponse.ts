@@ -1,10 +1,8 @@
 export class ApiResponse<T> {
-  statusCode: number;
   success: boolean;
   data: T;
   message: string;
-  constructor(statusCode: number, data: T, message: string) {
-    this.statusCode = statusCode;
+  constructor(data: T, message: string) {
     this.success = true;
     this.data = data;
     this.message = message;
