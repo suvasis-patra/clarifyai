@@ -1,6 +1,6 @@
 "use client";
 
-import { apiRequest } from "@/libs/utils";
+import { apiRequest } from "@/lib/utils";
 import { useRef, useState } from "react";
 
 const FileUpload = () => {
