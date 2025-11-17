@@ -1,11 +1,13 @@
 import express from "express";
 import cors from "cors";
 import { errorHandler } from "./middlewares/error.middleware";
-import imagekitRouter from "./routes/imagekit.route";
+import cloudinaryRouter from "./routes/cloudinary.route";
+import { checkWebhookRoute } from "./middlewares/checkRoute.middleware";
 
 const app = express();
 
-app.use(express.json());
+app.use(checkWebhookRoute);
+
 app.use(
   cors({
     origin: "http://localhost:3000",
@@ -13,7 +15,7 @@ app.use(
   })
 );
 
-app.use("/api/v1/imagekit", imagekitRouter);
+app.use("/api/v1/cloudinary", cloudinaryRouter);
 
 app.use(errorHandler);
 

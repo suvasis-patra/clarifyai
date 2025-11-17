@@ -1,77 +1,68 @@
 "use client";
 
 import { apiRequest } from "@/libs/utils";
-import {
-  ImageKitAbortError,
-  ImageKitInvalidRequestError,
-  ImageKitServerError,
-  ImageKitUploadNetworkError,
-  upload,
-} from "@imagekit/react";
 import { useRef, useState } from "react";
 
 const FileUpload = () => {
   const [progress, setProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const abortController = new AbortController();
 
-  const authenticator = async () => {
+  const getSignedParams = async () => {
     try {
-      const response = await apiRequest.get("/imagekit/auth");
+      const response = await apiRequest.get("/cloudinary/signed-url");
 
-      const { signature, expire, token, publicKey } = response.data.data;
+      const { timestamp, signature, url, apiKey, folder } = response.data.data;
 
-      return { signature, expire, token, publicKey };
+      return { timestamp, signature, url, apiKey, folder };
     } catch (error) {
-      console.error("Authentication error:", error);
-      throw new Error("Authentication request failed");
+      console.error("Signed URL error:", error);
+      throw new Error("Failed to get Cloudinary signed parameters");
     }
   };
+
   const handleUpload = async () => {
     const fileInput = fileInputRef.current;
-    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
-      alert("Please select a file to upload");
+    if (!fileInput?.files?.length) {
+      alert("Please select a file");
       return;
     }
+
     const file = fileInput.files[0];
 
-    let authParams;
+    let params;
     try {
-      authParams = await authenticator();
-    } catch (authError) {
-      console.error("Failed to authenticate for upload:", authError);
+      params = await getSignedParams();
+    } catch (error) {
       return;
     }
-    const { signature, expire, token, publicKey } = authParams;
+
+    const { timestamp, signature, url, apiKey, folder } = params;
+
+    console.log(timestamp, signature, url, apiKey, folder);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("api_key", apiKey);
+    formData.append("timestamp", timestamp.toString());
+    formData.append("signature", signature);
+    formData.append("folder", folder);
 
     try {
-      const uploadResponse = await upload({
-        expire,
-        token,
-        signature,
-        publicKey,
-        file,
-        fileName: file.name,
-        onProgress: (event) => {
-          setProgress((event.loaded / event.total) * 100);
+      const response = await apiRequest.post(url, formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+        withCredentials: false,
+        onUploadProgress: (event) => {
+          const percent = Math.round((event.loaded * 100) / event.total!);
+          setProgress(percent);
         },
-        abortSignal: abortController.signal,
       });
-      console.log("Upload response:", uploadResponse);
+
+      console.log("Upload success:", response.data);
     } catch (error) {
-      if (error instanceof ImageKitAbortError) {
-        console.error("Upload aborted:", error.reason);
-      } else if (error instanceof ImageKitInvalidRequestError) {
-        console.error("Invalid request:", error.message);
-      } else if (error instanceof ImageKitUploadNetworkError) {
-        console.error("Network error:", error.message);
-      } else if (error instanceof ImageKitServerError) {
-        console.error("Server error:", error.message);
-      } else {
-        console.error("Upload error:", error);
-      }
+      console.error("Upload error:", error);
     }
   };
+
   return (
     <div>
       <input type="file" ref={fileInputRef} />
@@ -79,7 +70,7 @@ const FileUpload = () => {
         Upload file
       </button>
       <br />
-      Upload progress: <progress value={progress} max={100}></progress>
+      Upload progress: <progress value={progress} max={100} />
     </div>
   );
 };
