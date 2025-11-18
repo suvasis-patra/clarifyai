@@ -6,7 +6,7 @@ export const authClient = createAuthClient({
 export const signIn = async () => {
   const data = await authClient.signIn.social({
     provider: "github",
-    callbackURL: "http://localhost:3000",
+    callbackURL: "http://localhost:3000/home",
   });
   return data;
 };
