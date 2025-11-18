@@ -23,6 +23,7 @@ model User {
   updatedAt     DateTime  @default(now()) @updatedAt
   sessions      Session[]
   accounts      Account[]
+  documents     Document[]
 
   @@unique([email])
   @@map("user")
@@ -72,3 +73,38 @@ model Verification {
 
   @@map("verification")
 }
+
+model Document {
+  id                  String      @id @default(uuid())
+  userId              String
+  user                User        @relation(fields: [userId], references: [id])
+
+  cloudinaryPublicId  String
+  cloudinaryUrl       String
+
+  fileName            String?
+  mimeType            String?
+  fileSize            Int?
+
+  status              DocumentStatus @default(UPLOADED)
+
+  chunkCount          Int           @default(0)
+  vectorIds           String[]      @default([])
+
+  errorMessage        String?
+
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+
