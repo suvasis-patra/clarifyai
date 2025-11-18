@@ -85,6 +85,7 @@ model Document {
   fileName            String?
   mimeType            String?
   fileSize            Int?
+  pageCount           Int?
 
   status              DocumentStatus @default(UPLOADED)
 

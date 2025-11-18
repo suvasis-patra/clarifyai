@@ -1,11 +1,22 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
 import { apiRequest } from "@/lib/utils";
-import { useRef, useState } from "react";
+import { authClient } from "@/lib/auth-client";
 
 const FileUpload = () => {
   const [progress, setProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { data: session, isPending } = authClient.useSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isPending && !session?.session) {
+      router.push("/login");
+    }
+  }, [isPending, session, router]);
 
   const getSignedParams = async () => {
     try {

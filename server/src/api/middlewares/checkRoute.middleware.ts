@@ -6,8 +6,8 @@ export const checkWebhookRoute = (
   next: NextFunction
 ) => {
   if (req.originalUrl.startsWith("/api/v1/cloudinary/webhook")) {
-    next();
-  } else {
-    express.json()(req, res, next);
+    return express.raw({ type: "*/*" })(req, res, next);
   }
+
+  return express.json()(req, res, next);
 };
