@@ -1,7 +1,7 @@
 import cloudinary from "cloudinary";
 import { Request, Response } from "express";
-import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { DocumentStatus } from "@prisma/client";
+import { StatusCodes, ReasonPhrases } from "http-status-codes";
 
 import { prisma } from "../lib/db";
 import { ApiError } from "../utils/ApiError";
@@ -27,7 +27,7 @@ export const generateSignedURL = asyncHandler(
         {
           timestamp,
           signature,
-          url: `https://api.cloudinary.com/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload`,
+          url: `https://api.cloudinary.com/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/raw/upload`,
           apiKey: process.env.CLOUDINARY_API_KEY,
           folder: `user_asset/${userId}`,
         },
@@ -65,12 +65,13 @@ export const handleCloudinaryWebhook = asyncHandler(
       fileSize: data.bytes,
       pageCount: data.pages,
       status: DocumentStatus.UPLOADED,
+      cloudinaryAssetId: data.asset_id,
     };
     try {
       const file = await prisma.document.create({ data: { ...fileMetadata } });
       await processingQueue.add("pdf-processing", {
         docId: file.id,
-        docUrl: file.cloudinaryUrl,
+        cloudinaryPublicId: file.cloudinaryPublicId,
         userId: fileMetadata.userId,
       });
     } catch (error) {

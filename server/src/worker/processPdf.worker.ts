@@ -1,9 +1,12 @@
 import { Worker, Job } from "bullmq";
 import { redisConnection } from "../api/lib/redisConn";
+import { storeEmbeddings } from "./utils";
+import { prisma } from "../api/lib/db";
+import { DocumentStatus } from "@prisma/client";
 
 interface PdfJobData {
   docId: string;
-  docUrl: string;
+  cloudinaryPublicId: string;
   userId: string;
 }
 
@@ -12,15 +15,16 @@ export const pdfWorker = new Worker<PdfJobData>(
   async (job: Job<PdfJobData>) => {
     console.log("📄 PDF Worker received job:", job.id);
 
-    const { docId, docUrl, userId } = job.data;
+    const { docId, cloudinaryPublicId, userId } = job.data;
 
-    // TODO: process PDF (download → split → vectorize → upload chunks)
-
-    // Example (you will replace this):
-    await new Promise((res) => setTimeout(res, 2000));
-    console.log(`✅ Finished processing: ${docId}`);
-
-    return { status: "completed" };
+    const result = await storeEmbeddings(cloudinaryPublicId);
+    await prisma.document.update({
+      where: { id: docId, userId },
+      data: {
+        status: result ? DocumentStatus.COMPLETED : DocumentStatus.FAILED,
+      },
+    });
+    return result ? { success: true } : { success: false };
   },
   { connection: redisConnection }
 );

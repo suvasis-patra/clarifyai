@@ -81,6 +81,7 @@ model Document {
 
   cloudinaryPublicId  String
   cloudinaryUrl       String
+  cloudinaryAssetId   String    @unique
 
   fileName            String?
   mimeType            String?
@@ -99,6 +100,7 @@ model Document {
 
   @@index([userId])
   @@index([status])
+  @@index([cloudinaryAssetId])
 }
 
 enum DocumentStatus {
