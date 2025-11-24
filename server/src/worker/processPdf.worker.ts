@@ -7,6 +7,7 @@ import { DocumentStatus } from "@prisma/client";
 interface PdfJobData {
   docId: string;
   cloudinaryPublicId: string;
+  cloudinaryAssetId: string;
   userId: string;
 }
 
@@ -14,10 +15,9 @@ export const pdfWorker = new Worker<PdfJobData>(
   "process-pdf",
   async (job: Job<PdfJobData>) => {
     console.log("📄 PDF Worker received job:", job.id);
+    const { docId, cloudinaryPublicId, cloudinaryAssetId, userId } = job.data;
 
-    const { docId, cloudinaryPublicId, userId } = job.data;
-
-    const result = await storeEmbeddings(cloudinaryPublicId);
+    const result = await storeEmbeddings(cloudinaryPublicId, cloudinaryAssetId);
     await prisma.document.update({
       where: { id: docId, userId },
       data: {

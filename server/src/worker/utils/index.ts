@@ -95,18 +95,18 @@ export async function generateChunks(publicId: string) {
 
 export async function createVectorStore({
   docs,
-  fileBuffer,
+  namespace,
 }: {
   docs: Document<Record<string, any>>[];
-  fileBuffer: Buffer;
+  namespace?: string;
 }) {
   return PineconeStore.fromDocuments(docs, embeddings, {
     pineconeIndex,
-    namespace: hashBuffer(fileBuffer),
+    namespace: namespace,
   });
 }
 
-export async function storeEmbeddings(publicId: string) {
+export async function storeEmbeddings(publicId: string, namespace?: string) {
   try {
     const { chunks, pdfBuffer } = await generateChunks(publicId);
 
@@ -116,7 +116,7 @@ export async function storeEmbeddings(publicId: string) {
 
     await createVectorStore({
       docs: validChunks,
-      fileBuffer: pdfBuffer,
+      namespace: namespace ?? publicId,
     });
 
     return true;

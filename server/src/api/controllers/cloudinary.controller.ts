@@ -72,6 +72,7 @@ export const handleCloudinaryWebhook = asyncHandler(
       await processingQueue.add("pdf-processing", {
         docId: file.id,
         cloudinaryPublicId: file.cloudinaryPublicId,
+        cloudinaryAssetId: file.cloudinaryAssetId,
         userId: fileMetadata.userId,
       });
     } catch (error) {
